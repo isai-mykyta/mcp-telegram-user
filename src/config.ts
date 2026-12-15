@@ -4,10 +4,10 @@ import { z } from "zod";
 dotenv.config({ quiet: true });
 
 const appConfigSchema = z.object({
-  HTTP_PORT: z.preprocess(
-    (value) => value === "" ? undefined : value,
-    z.coerce.number().int().min(1).max(65535).default(3000)
-  ),
+  HTTP_PORT: z.preprocess((value) => value === "" ? undefined : value, z.coerce.number().int().min(1).max(65535).default(3000)),
+  TELEGRAM_API_ID: z.coerce.number().int().positive(),
+  TELEGRAM_SESSION: z.string().trim().min(1),
+  TELEGRAM_API_HASH: z.string().trim().min(1),
   MCP_SERVER_NAME: z.string().trim().min(1),
   MCP_SERVER_VERSION: z.string().trim().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, "Expected a semver version, e.g. 0.0.1"),
 });
