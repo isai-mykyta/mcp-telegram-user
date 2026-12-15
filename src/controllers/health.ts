@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
 
-export const getHealth = (req: Request, res: Response) => {
+export const getHealth = (req: Request, res: Response): void => {
   res.status(200).send("OK");
 };

@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { getHealth } from "../controllers/health.ts";
+import { getHealth } from "../controllers/index.ts";
 
 const healthRouter = Router();
 
