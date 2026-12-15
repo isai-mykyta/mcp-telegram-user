@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { appConfig } from "../config.ts";
 import { McpServer, Tool } from "./mcp.ts";
 
 const tools: Tool[] = [
@@ -14,6 +15,9 @@ const tools: Tool[] = [
 
 export class TelegramUserMcpServer extends McpServer {
   constructor () {
-    super({ name: "mcp-telegram-user", version: "0.0.1" }, tools);
+    super({
+      name: appConfig.MCP_SERVER_NAME,
+      version: appConfig.MCP_SERVER_VERSION,
+    }, tools);
   }
 }

@@ -8,6 +8,8 @@ const appConfigSchema = z.object({
     (value) => value === "" ? undefined : value,
     z.coerce.number().int().min(1).max(65535).default(3000)
   ),
+  MCP_SERVER_NAME: z.string().trim().min(1),
+  MCP_SERVER_VERSION: z.string().trim().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, "Expected a semver version, e.g. 0.0.1"),
 });
 
 export type AppConfig = z.infer<typeof appConfigSchema>;
