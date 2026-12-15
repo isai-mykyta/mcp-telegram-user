@@ -2,8 +2,8 @@ import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { type Request, type Response } from "express";
 
+import { logger } from "../logger/index.ts";
 import { TelegramUserMcpServer } from "../mcp/telegram-user.ts";
-import { logger } from "../services/index.ts";
 
 const mcpHandler = toNodeHandler(
   createMcpHandler(() => new TelegramUserMcpServer().server, {
