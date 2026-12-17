@@ -22,7 +22,6 @@ class TelegramService {
   private readonly apiId: number;
   private readonly apiHash: string;
   private readonly session: string;
-
   private readonly maxDialogsLimit = 100;
 
   private client: TelegramClient | undefined;
@@ -61,7 +60,7 @@ class TelegramService {
     const limit = options.limit ?? 20;
     const safeLimit = Math.min(Math.max(1, limit), this.maxDialogsLimit);
     const dialogs = await this.getClient().getDialogs({ ...options, limit: safeLimit });
-    return dialogs.map((d) => new TelegramDialog(d));
+    return dialogs.filter((d) => d.id !== undefined).map((d) => new TelegramDialog(d));
   }
 }
 

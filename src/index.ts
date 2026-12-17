@@ -11,7 +11,6 @@ app.use("/mcp", mcpRouter);
 app.use("/health", healthRouter);
 
 await telegramService.connectClient();
-const d = await telegramService.listDialogs();
 
 app.listen(appConfig.HTTP_PORT, () => logger.info(`App is running on port ${appConfig.HTTP_PORT}`));
 

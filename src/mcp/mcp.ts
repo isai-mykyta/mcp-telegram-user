@@ -1,16 +1,11 @@
-import { McpServer as ModelContextProtocolServer, StandardSchemaWithJSON, ToolAnnotations, ToolCallback } from "@modelcontextprotocol/server";
+import { McpServer as ModelContextProtocolServer } from "@modelcontextprotocol/server";
+
+import { Tool } from "./tool.ts";
 
 export type McpServerOptions = {
   name: string;
   version: string;
-}
-
-export type Tool = {
-  name: string;
-  description: string;
-  inputSchema: StandardSchemaWithJSON;
-  annotations?: ToolAnnotations;
-  handler: ToolCallback<StandardSchemaWithJSON>;
+  tools: Tool[];
 }
 
 export abstract class McpServer {
@@ -18,16 +13,16 @@ export abstract class McpServer {
   public readonly version: string;
   public readonly server: ModelContextProtocolServer;
 
-  constructor (options: McpServerOptions, tools: Tool[]) {
+  constructor (options: McpServerOptions) {
     this.name = options.name;
     this.version = options.version;
     this.server = new ModelContextProtocolServer({ name: this.name, version: this.version });
-
-    if (tools.length) tools.forEach(tool => this.registerTool(tool));
+    
+    options.tools.forEach((tool) => this.registerTool(tool));
   }
 
-  private registerTool(tool: Tool): void {
-    const { name, handler, ...config } = tool;
-    this.server.registerTool(name, config, handler);
+  protected registerTool(tool: Tool): void {
+    const { name, title, description, inputSchema, annotations } = tool;
+    this.server.registerTool(name, { title, description, inputSchema, annotations }, (args) => tool.exec(args));
   }
 }
