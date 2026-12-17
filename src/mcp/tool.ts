@@ -2,7 +2,7 @@ import { CallToolResult, StandardSchemaWithJSON, ToolAnnotations } from "@modelc
 
 import { logger } from "../logger/index.ts";
 
-type ToolArgs<S extends StandardSchemaWithJSON = StandardSchemaWithJSON> = {
+export type ToolArgs<S extends StandardSchemaWithJSON = StandardSchemaWithJSON> = {
   name: string;
   title?: string;
   description: string;
@@ -10,7 +10,7 @@ type ToolArgs<S extends StandardSchemaWithJSON = StandardSchemaWithJSON> = {
   annotations?: ToolAnnotations;
 }
 
-type ToolInput<S extends StandardSchemaWithJSON> = StandardSchemaWithJSON.InferOutput<S>;
+export type ToolInput<S extends StandardSchemaWithJSON> = StandardSchemaWithJSON.InferOutput<S>;
 
 export abstract class Tool<S extends StandardSchemaWithJSON = StandardSchemaWithJSON> {
   public readonly name: string;

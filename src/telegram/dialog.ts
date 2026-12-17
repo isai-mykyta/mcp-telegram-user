@@ -9,7 +9,13 @@ export class TelegramDialog {
   public readonly isChannel: boolean;
   public readonly unreadCount: number;
   public readonly isCommunity: boolean;
-  public readonly lastMessageAt: string | null;
+
+  public readonly chatId: string | null = null;
+  public readonly userId: string | null = null;
+  public readonly channelId: string | null = null;
+  public readonly accessHash: string | null = null;
+  public readonly lastMessageAt: string | null = null;
+  public readonly type: "self" | "chat" | "user" | "channel" | null = null;
 
   constructor (data: Dialog<Api.Dialog | Api.DialogCommunity>) {
     this.name = data.name;
@@ -20,5 +26,26 @@ export class TelegramDialog {
     this.unreadCount = data.unreadCount;
     this.isCommunity = data.isCommunity;
     this.lastMessageAt = data.date ? new Date(data.date * 1000).toISOString() : null;
+
+    if (data.inputEntity instanceof Api.InputPeerSelf) {
+      this.type = "self";
+    } 
+    
+    if (data.inputEntity instanceof Api.InputPeerChat) {
+      this.type = "chat";
+      this.chatId = data.inputEntity.chatId.toString();
+    } 
+    
+    if (data.inputEntity instanceof Api.InputPeerUser) {
+      this.type = "user";
+      this.userId = data.inputEntity.userId.toString();
+      this.accessHash = data.inputEntity.accessHash.toString();
+    }
+
+    if (data.inputEntity instanceof Api.InputPeerChannel) {
+      this.type = "channel";
+      this.channelId = data.inputEntity.channelId.toString();
+      this.accessHash = data.inputEntity.accessHash.toString();
+    }
   }
 }

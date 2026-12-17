@@ -1,28 +1,19 @@
-import { TelegramClient } from "teleproto";
+import { Api, TelegramClient } from "teleproto";
 import { StringSession } from "teleproto/sessions";
 
 import { TelegramDialog } from "./dialog.ts";
+import { TelegramMessage } from "./message.ts";
 import { appConfig } from "../config.ts";
+import { GetMessagesOptions, ListDialogsOptions, TelegramServiceOptions } from "./types.ts";
 import { logger } from "../logger/index.ts";
-
-type TelegramServiceOptions = {
-  apiId: number;
-  apiHash: string;
-  session: string;
-}
-
-type ListDialogsOptions = {
-  includeCommunities?: boolean; // Include community rows
-  offsetDate?: number; // The offset date of last message of dialog to be used
-  limit?: number; // How many dialogs to be retrieved as maximum
-  offsetId?: number; // The message ID to be used as offset
-}
 
 class TelegramService {
   private readonly apiId: number;
   private readonly apiHash: string;
   private readonly session: string;
+
   private readonly maxDialogsLimit = 100;
+  private readonly maxMessagesLimit = 100;
 
   private client: TelegramClient | undefined;
 
@@ -57,10 +48,16 @@ class TelegramService {
   }
 
   public async listDialogs(options: ListDialogsOptions = {}): Promise<TelegramDialog[]> {
-    const limit = options.limit ?? 20;
-    const safeLimit = Math.min(Math.max(1, limit), this.maxDialogsLimit);
+    const safeLimit = Math.min(Math.max(1, options.limit ?? 20), this.maxDialogsLimit);
     const dialogs = await this.getClient().getDialogs({ ...options, limit: safeLimit });
     return dialogs.filter((d) => d.id !== undefined).map((d) => new TelegramDialog(d));
+  }
+
+  public async getMessages({ peer, options = {} }: GetMessagesOptions): Promise<TelegramMessage[]> {
+    const offsetId = options.beforeId ?? 0;
+    const limit = Math.min(Math.max(1, options.limit ?? 20), this.maxMessagesLimit);
+    const messages = await this.getClient().getMessages(peer, { limit, offsetId });
+    return messages.filter((m) => m instanceof Api.Message).map((m) => new TelegramMessage(m));
   }
 }
 

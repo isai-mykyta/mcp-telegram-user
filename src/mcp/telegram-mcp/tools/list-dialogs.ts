@@ -2,7 +2,7 @@ import { CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { telegramService } from "../../../telegram/index.ts";
-import { Tool } from "../../tool.ts";
+import { Tool, ToolInput } from "../../tool.ts";
 
 const inputSchema = z.object({
   limit: z.number().int().min(1).max(100).default(20).describe("Maximum number of chats to return. Default 20, max 100."),
@@ -15,13 +15,28 @@ export class TelegramListDialogsTool extends Tool<typeof inputSchema> {
     super({
       inputSchema,
       name: "list_dialogs",
+      title: "List Telegram dialogs",
       description: [
-        "List the user's Telegram chats (private chats, groups, channels), most recently active first.",
-        "Each item has: id, name, type flags (isUser/isGroup/isChannel), unreadCount, lastMessageAt (ISO 8601).",
-        "Use the `id` to read a chat's messages with get_messages.",
-        "To get the next page, pass the returned `nextBefore` as `before`.",
-        "Does not mark anything as read.",
-      ].join(" "),
+        "List the user's Telegram chats: private chats, groups, channels and Saved Messages,",
+        "most recently active first (pinned chats come first on the first page).",
+        "Use it to find a chat, see which chats have unread messages, or get the fields needed to open a chat with get_messages.",
+        "",
+        "Returns { count, nextBefore, dialogs }. Each dialog has:",
+        "- name: chat title or the person's name;",
+        "- unreadCount: number of unread incoming messages;",
+        "- lastMessageAt: time of the last message (ISO 8601), or null;",
+        "- isUser / isGroup / isChannel: kind of chat (a supergroup has both isGroup and isChannel);",
+        "- id: Telegram chat id, for display and matching only — not accepted by other tools;",
+        "- type, userId / chatId / channelId, accessHash: how other tools address this chat.",
+        "",
+        "To open a chat, pass to get_messages its type, accessHash and the id field that matches the type",
+        "(userId for \"user\", chatId for \"chat\", channelId for \"channel\", none for \"self\"), copied exactly as returned.",
+        "If type is null, the chat can't be opened by other tools.",
+        "",
+        "Start with the default limit; raise it only when looking for an older chat.",
+        "If nextBefore is not null, there may be more chats: call again with before = nextBefore.",
+        "Read-only: does not mark anything as read.",
+      ].join("\n"),
       annotations: {
         readOnlyHint: true,
         openWorldHint: true,
@@ -29,8 +44,7 @@ export class TelegramListDialogsTool extends Tool<typeof inputSchema> {
     });
   }
 
-  public async handle(args: { limit: number, before: string, includeCommunities: boolean }): Promise<CallToolResult> {
-    const { limit, before, includeCommunities } = args;
+  public async handle({ limit, before, includeCommunities }: ToolInput<typeof inputSchema>): Promise<CallToolResult> {
     const offsetDate = before ? Math.floor(new Date(before).getTime() / 1000) : undefined;
     const dialogs = await telegramService.listDialogs({ limit, offsetDate, includeCommunities });
     const nextBefore = dialogs.length === limit ? dialogs.at(-1)?.lastMessageAt ?? null : null;
