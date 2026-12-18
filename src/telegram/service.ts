@@ -54,9 +54,8 @@ class TelegramService {
   }
 
   public async getMessages({ peer, options = {} }: GetMessagesOptions): Promise<TelegramMessage[]> {
-    const offsetId = options.beforeId ?? 0;
     const limit = Math.min(Math.max(1, options.limit ?? 20), this.maxMessagesLimit);
-    const messages = await this.getClient().getMessages(peer, { limit, offsetId });
+    const messages = await this.getClient().getMessages(peer, { limit, offsetId: options.beforeId ?? 0 });
     return messages.filter((m) => m instanceof Api.Message).map((m) => new TelegramMessage(m));
   }
 }
