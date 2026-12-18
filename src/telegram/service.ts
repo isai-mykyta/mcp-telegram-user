@@ -1,10 +1,16 @@
 import { Api, TelegramClient } from "teleproto";
+import { SendMessageParams } from "teleproto/client/methods/messages";
 import { StringSession } from "teleproto/sessions";
 
 import { TelegramDialog } from "./dialog.ts";
 import { TelegramMessage } from "./message.ts";
 import { appConfig } from "../config.ts";
-import { GetMessagesOptions, ListDialogsOptions, TelegramServiceOptions } from "./types.ts";
+import { 
+  GetMessagesOptions, 
+  ListDialogsOptions, 
+  SendMessageOptions, 
+  TelegramServiceOptions 
+} from "./types.ts";
 import { logger } from "../logger/index.ts";
 
 class TelegramService {
@@ -57,6 +63,19 @@ class TelegramService {
     const limit = Math.min(Math.max(1, options.limit ?? 20), this.maxMessagesLimit);
     const messages = await this.getClient().getMessages(peer, { limit, offsetId: options.beforeId ?? 0 });
     return messages.filter((m) => m instanceof Api.Message).map((m) => new TelegramMessage(m));
+  }
+
+  public async sendMessage(options: SendMessageOptions): Promise<TelegramMessage> {
+    const params: SendMessageParams = { 
+      message: options.text, 
+      parseMode: false, 
+      linkPreview: true 
+    };
+    
+    if (options.replyToId) params.replyTo = options.replyToId;
+
+    const message = await this.getClient().sendMessage(options.peer, params);
+    return new TelegramMessage(message);
   }
 }
 

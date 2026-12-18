@@ -1,6 +1,11 @@
 import { appConfig } from "../../config.ts";
 import { McpServer } from "../mcp.ts";
-import { TelegramGetMessagesTool, TelegramListDialogsTool , TelegramPingTool } from "./tools/index.ts";
+import { 
+  TelegramGetMessagesTool, 
+  TelegramListDialogsTool , 
+  TelegramPingTool, 
+  TelegramSendMessageTool 
+} from "./tools/index.ts";
 
 export class TelegramUserMcpServer extends McpServer {
   constructor () {
@@ -10,7 +15,8 @@ export class TelegramUserMcpServer extends McpServer {
       tools: [
         new TelegramPingTool(), 
         new TelegramListDialogsTool(), 
-        new TelegramGetMessagesTool()
+        new TelegramGetMessagesTool(),
+        new TelegramSendMessageTool(),
       ] 
     }); 
   }

@@ -14,9 +14,15 @@ export type ListDialogsOptions = {
 }
 
 export type GetMessagesOptions = {
-  peer: Api.TypeInputPeer; // ready Telegram peer (id + access hash); no lookup is done
+  peer: Api.TypeInputPeer; // ready Telegram peer (id + access hash);
   options?: {
     limit?: number;    // How many messages to return, clamped to 1..100
     beforeId?: number; // Only messages older than this message id (exclusive); pagination cursor
   }
+}
+
+export type SendMessageOptions = {
+  peer: Api.TypeInputPeer;
+  text: string;
+  replyToId?: number;
 }
