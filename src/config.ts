@@ -15,6 +15,7 @@ const envSchema = z.object({
   TELEGRAM_API_HASH: z.string().trim().min(1),
   MCP_SERVER_NAME: z.string().trim().min(1),
   MCP_SERVER_VERSION: z.string().trim().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, "Expected a semver version, e.g. 0.0.1"),
+  MCP_PATH_SECRET: z.string().trim().regex(/^[0-9a-f]{32,}$/i, "Expected at least 32 hex characters, e.g. from `openssl rand -hex 32`"),
 });
 
 const whitelistId = z.union([z.literal("*"), z.string().regex(/^\d+$/, "Expected a numeric id or \"*\"")]);
