@@ -38,8 +38,10 @@ export class TelegramGetMessagesTool extends Tool<typeof inputSchema> {
         "- fromId, fromName: the sender (fromName may be null);",
         "- isOutgoing: true if the user sent it;",
         "- text: may be empty for media without a caption;",
-        "- media: kind of attachment (`photo`, `document`, ...) or null;",
-        "- replyToMsgId: id of the message it replies to, or null.",
+        "- media: true if the message has an attachment (photo, file, voice, sticker, ...); its content is not available, only the fact;",
+        "- replyToMsgId: id of the message it replies to, or null;",
+        "- pinned: true if the message is pinned in the chat;",
+        "- silent: true if it was sent without a notification.",
         "",
         "To read older messages, call again with beforeId = nextBeforeId (null means there are no more).",
         "Read-only: does not mark messages as read."
