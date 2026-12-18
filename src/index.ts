@@ -1,8 +1,8 @@
 import express from "express";
 
+import { healthRouter, mcpRouter } from "./api/routes/index.ts";
 import { appConfig } from "./config.ts";
 import { logger } from "./logger/index.ts";
-import { healthRouter, mcpRouter } from "./routes/index.ts";
 import { telegramService } from "./telegram/index.ts";
 
 const app = express();
