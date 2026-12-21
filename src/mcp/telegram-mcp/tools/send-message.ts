@@ -4,7 +4,7 @@ import { z } from "zod";
 import { appConfig } from "../../../config.ts";
 import { logger } from "../../../logger/index.ts";
 import { telegramService } from "../../../telegram/service.ts";
-import { chatToPeer, getChatId } from "../../../utils/index.ts";
+import { chatToPeer, getChatId, isHiddenChat } from "../../../utils/index.ts";
 import { Tool, ToolInput } from "../../tool.ts";
 
 const numericId = z.string().regex(/^\d+$/);
@@ -51,6 +51,11 @@ export class TelegramSendMessageTool extends Tool<typeof inputSchema> {
   }
 
   public async handle({ chat, text, replyToId }: ToolInput<typeof inputSchema>): Promise<CallToolResult> {
+    if (isHiddenChat(chat)) {
+      logger.warn("send_message blocked: hidden chat", { type: chat.type });
+      throw new Error("This chat is not available.");
+    }
+  
     const peer = chatToPeer(chat);
     const chatId = getChatId(chat);
 

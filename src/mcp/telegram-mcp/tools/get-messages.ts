@@ -1,8 +1,9 @@
 import { CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
+import { logger } from "../../../logger/index.ts";
 import { telegramService } from "../../../telegram/index.ts";
-import { chatToPeer } from "../../../utils/index.ts";
+import { chatToPeer, isHiddenChat } from "../../../utils/index.ts";
 import { Tool, ToolInput } from "../../tool.ts";
 
 const numericId = z.string().regex(/^\d+$/);
@@ -53,6 +54,11 @@ export class TelegramGetMessagesTool extends Tool<typeof inputSchema> {
   }
 
   public async handle({ chat, limit, beforeId }: ToolInput<typeof inputSchema>): Promise<CallToolResult> {
+    if (isHiddenChat(chat)) {
+      logger.warn("get_messages blocked: hidden chat", { type: chat.type });
+      throw new Error("This chat is not available.");
+    }
+  
     const peer = chatToPeer(chat);
     const messages = await telegramService.getMessages({ peer, options: { limit, beforeId } });
     const nextBeforeId = messages.length === limit ? messages.at(-1)?.id ?? null : null;

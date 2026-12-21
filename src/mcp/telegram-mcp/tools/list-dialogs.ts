@@ -2,6 +2,7 @@ import { CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { telegramService } from "../../../telegram/index.ts";
+import { isHiddenChat } from "../../../utils/index.ts";
 import { Tool, ToolInput } from "../../tool.ts";
 
 const inputSchema = z.object({
@@ -47,8 +48,10 @@ export class TelegramListDialogsTool extends Tool<typeof inputSchema> {
   public async handle({ limit, before, includeCommunities }: ToolInput<typeof inputSchema>): Promise<CallToolResult> {
     const offsetDate = before ? Math.floor(new Date(before).getTime() / 1000) : undefined;
     const dialogs = await telegramService.listDialogs({ limit, offsetDate, includeCommunities });
+
     const nextBefore = dialogs.length === limit ? dialogs.at(-1)?.lastMessageAt ?? null : null;
+    const visible = dialogs.filter((dialog) => !isHiddenChat(dialog));
     
-    return { content: [{ type: "text", text: JSON.stringify({ count: dialogs.length, nextBefore, dialogs }) }]};
+    return { content: [{ type: "text", text: JSON.stringify({ count: visible.length, nextBefore, dialogs: visible }) }]};
   }
 }

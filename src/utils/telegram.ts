@@ -1,12 +1,14 @@
 import bigInt from "big-integer";
 import { Api } from "teleproto";
 
-export type Chat = { type: "self" } 
+import { HIDDEN_USER_IDS } from "../constants.ts";
+
+export type ChatRef = { type: "self" } 
   | { type: "chat"; chatId: string } 
   | { type: "user"; userId: string; accessHash: string } 
   | { type: "channel"; channelId: string; accessHash: string }
 
-export const chatToPeer = (chat: Chat): Api.TypeInputPeer => {
+export const chatToPeer = (chat: ChatRef): Api.TypeInputPeer => {
   switch (chat.type) {
   case "self": 
     return new Api.InputPeerSelf();
@@ -19,7 +21,7 @@ export const chatToPeer = (chat: Chat): Api.TypeInputPeer => {
   }
 };
 
-export const getChatId = (chat: Chat): string | null => {
+export const getChatId = (chat: ChatRef): string | null => {
   switch (chat.type) {
   case "self": 
     return null;
@@ -30,4 +32,11 @@ export const getChatId = (chat: Chat): string | null => {
   case "channel":
     return chat.channelId;
   }
+};
+
+export const isHiddenChat = (chat: { type: string | null; userId?: string | null }): boolean => {
+  if (chat.type !== "user" || !chat.userId) return false;
+  
+  const userId = bigInt(chat.userId).toString();
+  return HIDDEN_USER_IDS.includes(userId);
 };
