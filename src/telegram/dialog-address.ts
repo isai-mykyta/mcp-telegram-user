@@ -7,7 +7,7 @@ export class TelegramDialogAddress {
   public readonly channelId: string | null = null;
   public readonly accessHash: string | null = null;
 
-  constructor (inputEntity: Api.TypeInputPeer) {
+  constructor (inputEntity: unknown) {
     if (inputEntity instanceof Api.InputPeerSelf) {
       this.type = "self";
     } 

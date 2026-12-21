@@ -27,3 +27,13 @@ export type SendMessageOptions = {
   text: string;
   replyToId?: number;
 }
+
+export type SearchAllMessagesOptions = {
+  search: string; // Text query, non-empty
+  options?: {
+    limit?: number;                                 // How many messages to return, clamped to 1..100
+    chatType?: "users" | "groups" | "channels";     // Only private chats / groups / channels. Omit to search everywhere
+    afterDate?: number;                             // Unix seconds: only messages newer than this
+    beforeDate?: number;                            // Unix seconds: only messages older than this; pagination cursor
+  }
+}

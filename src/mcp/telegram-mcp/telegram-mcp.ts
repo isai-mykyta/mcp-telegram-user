@@ -3,6 +3,7 @@ import { McpServer } from "../mcp.ts";
 import { 
   TelegramGetMessagesTool, 
   TelegramListDialogsTool, 
+  TelegramSearchAllMessagesTool, 
   TelegramSendMessageTool 
 } from "./tools/index.ts";
 
@@ -15,6 +16,7 @@ export class TelegramUserMcpServer extends McpServer {
         new TelegramListDialogsTool(), 
         new TelegramGetMessagesTool(),
         new TelegramSendMessageTool(),
+        new TelegramSearchAllMessagesTool()
       ] 
     }); 
   }

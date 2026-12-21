@@ -1,13 +1,15 @@
-import { Api, TelegramClient } from "teleproto";
+import { Api, TelegramClient, utils } from "teleproto";
 import { SendMessageParams } from "teleproto/client/methods/messages";
 import { StringSession } from "teleproto/sessions";
 
 import { TelegramDialog } from "./dialog.ts";
 import { TelegramMessage } from "./message.ts";
 import { appConfig } from "../config.ts";
+import { TelegramSearchResult } from "./search-result.ts";
 import { 
   GetMessagesOptions, 
   ListDialogsOptions, 
+  SearchAllMessagesOptions, 
   SendMessageOptions, 
   TelegramServiceOptions 
 } from "./types.ts";
@@ -76,6 +78,37 @@ class TelegramService {
 
     const message = await this.getClient().sendMessage(options.peer, params);
     return new TelegramMessage(message);
+  }
+
+  public async searchAllMessages({ search, options = {} }: SearchAllMessagesOptions): Promise<TelegramSearchResult[]> {
+    const client = this.getClient();
+    const limit = Math.min(Math.max(1, options.limit ?? 20), this.maxMessagesLimit);
+
+    const response = await client.invoke(new Api.messages.SearchGlobal({
+      limit,
+      q: search,
+      offsetId: 0,
+      offsetRate: 0,
+      minDate: options.afterDate ?? 0,
+      maxDate: options.beforeDate ?? 0,
+      offsetPeer: new Api.InputPeerEmpty(),
+      filter: new Api.InputMessagesFilterEmpty(),
+      usersOnly: options.chatType === "users" || undefined,
+      groupsOnly: options.chatType === "groups" || undefined,
+      broadcastsOnly: options.chatType === "channels" || undefined,
+    }));
+
+    if (response instanceof Api.messages.MessagesNotModified) return [];
+    // Raw invoke returns bare messages: sender / chat / inputChat are not linked yet.
+    // Link them to the users and chats from the same response, the way teleproto's own message iterator does.
+    // Keys must be marked peer ids (utils.getPeerId), because _finishInit looks entities up by them.
+    const entities = new Map([...response.users, ...response.chats].map((entity) => [utils.getPeerId(entity), entity]));
+
+    return response.messages.filter((m) => m instanceof Api.Message).map((m) => {
+      // _finishInit is teleproto-internal (underscore, may change without notice): re-check search after upgrading teleproto
+      m._finishInit(client, entities, undefined);
+      return new TelegramSearchResult(m);
+    });
   }
 }
 
