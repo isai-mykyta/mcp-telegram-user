@@ -18,6 +18,7 @@ export type GetMessagesOptions = {
   options?: {
     limit?: number;    // How many messages to return, clamped to 1..100
     beforeId?: number; // Only messages older than this message id (exclusive); pagination cursor
+    search?: string; // Text query: switches to server-side search (messages.search).
   }
 }
 
