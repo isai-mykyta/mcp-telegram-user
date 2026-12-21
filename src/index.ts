@@ -7,6 +7,8 @@ import { telegramService } from "./telegram/index.ts";
 
 const app = express();
 
+app.set("trust proxy", "loopback");
+
 app.use("/mcp", mcpRouter);
 app.use("/health", healthRouter);
 
