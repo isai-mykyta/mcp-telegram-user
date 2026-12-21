@@ -1,9 +1,8 @@
 import { CallToolResult } from "@modelcontextprotocol/server";
-import bigInt from "big-integer";
-import { Api } from "teleproto";
 import { z } from "zod";
 
 import { telegramService } from "../../../telegram/index.ts";
+import { chatToPeer } from "../../../utils/index.ts";
 import { Tool, ToolInput } from "../../tool.ts";
 
 const numericId = z.string().regex(/^\d+$/);
@@ -54,22 +53,7 @@ export class TelegramGetMessagesTool extends Tool<typeof inputSchema> {
   }
 
   public async handle({ chat, limit, beforeId }: ToolInput<typeof inputSchema>): Promise<CallToolResult> {
-    let peer: Api.TypeInputPeer;
-
-    switch (chat.type) {
-    case "self": 
-      peer = new Api.InputPeerSelf();
-      break;
-    case "chat": 
-      peer = new Api.InputPeerChat({ chatId: bigInt(chat.chatId) });
-      break;
-    case "user": 
-      peer = new Api.InputPeerUser({ userId: bigInt(chat.userId), accessHash: bigInt(chat.accessHash) });
-      break;
-    case "channel": 
-      peer = new Api.InputPeerChannel({ channelId: bigInt(chat.channelId), accessHash: bigInt(chat.accessHash) });
-    }
-
+    const peer = chatToPeer(chat);
     const messages = await telegramService.getMessages({ peer, options: { limit, beforeId } });
     const nextBeforeId = messages.length === limit ? messages.at(-1)?.id ?? null : null;
     return { content: [{ type: "text", text: JSON.stringify({ count: messages.length, nextBeforeId, messages }) }] };

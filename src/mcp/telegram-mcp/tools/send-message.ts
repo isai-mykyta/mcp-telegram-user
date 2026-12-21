@@ -1,11 +1,10 @@
 import { CallToolResult } from "@modelcontextprotocol/server";
-import bigInt from "big-integer";
-import { Api } from "teleproto";
 import { z } from "zod";
 
 import { appConfig } from "../../../config.ts";
 import { logger } from "../../../logger/index.ts";
 import { telegramService } from "../../../telegram/service.ts";
+import { chatToPeer, getChatId } from "../../../utils/index.ts";
 import { Tool, ToolInput } from "../../tool.ts";
 
 const numericId = z.string().regex(/^\d+$/);
@@ -52,25 +51,8 @@ export class TelegramSendMessageTool extends Tool<typeof inputSchema> {
   }
 
   public async handle({ chat, text, replyToId }: ToolInput<typeof inputSchema>): Promise<CallToolResult> {
-    let peer: Api.TypeInputPeer;
-    let chatId: string | null = null;
-    
-    switch (chat.type) {
-    case "self": 
-      peer = new Api.InputPeerSelf();
-      break;
-    case "chat": 
-      chatId = chat.chatId;
-      peer = new Api.InputPeerChat({ chatId: bigInt(chat.chatId) });
-      break;
-    case "user": 
-      chatId = chat.userId;
-      peer = new Api.InputPeerUser({ userId: bigInt(chat.userId), accessHash: bigInt(chat.accessHash) });
-      break;
-    case "channel":
-      chatId = chat.channelId;
-      peer = new Api.InputPeerChannel({ channelId: bigInt(chat.channelId), accessHash: bigInt(chat.accessHash) });
-    }
+    const peer = chatToPeer(chat);
+    const chatId = getChatId(chat);
 
     const isSelfChat = !!appConfig.WHITELIST.find((el) => el.type === "self" && chat.type === "self");
     const isChatAllowed = !!appConfig.WHITELIST.find((el) => el.type !== "self" && el.type === chat.type && el?.id === chatId);
