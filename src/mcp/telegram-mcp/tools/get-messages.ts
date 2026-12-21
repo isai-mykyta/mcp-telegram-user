@@ -17,7 +17,7 @@ const chatSchema = z.discriminatedUnion("type", [
 ]);
 
 const inputSchema = z.object({
-  chat: chatSchema.describe("The chat to read: type, the matching id field and accessHash, copied exactly from a list_dialogs item."),
+  chat: chatSchema.describe("The chat to read: the address of a list_dialogs item, copied exactly as returned."),
   limit: z.number().int().min(1).max(100).default(20).describe("Maximum number of messages to return. Default 20, max 100."),
   search: z.string().trim().min(1).max(256).optional().describe("Optional text to search for in this chat. Omit to get the latest messages."),
   beforeId: z.number().int().positive().optional().describe("Pagination cursor: only return messages older than this message id. Use `nextBeforeId` from the previous call."),
@@ -31,8 +31,8 @@ export class TelegramGetMessagesTool extends Tool<typeof inputSchema> {
       title: "Read or search Telegram chat",
       description: [
         "Read or search messages in one Telegram chat, newest first.",
-        "To pick the chat, call list_dialogs first and copy the chat fields from the dialog exactly as returned:",
-        "type, accessHash and the id field that matches the type (userId for 'user', chatId for 'chat', channelId for 'channel', none for 'self').",
+        "To pick the chat, call list_dialogs first and pass the dialog's address as chat, copied exactly as returned",
+        "(null fields can be left out).",
         "",
         "Returns { count, nextBeforeId, messages }. Each message has:",
         "- id, date (ISO 8601);",

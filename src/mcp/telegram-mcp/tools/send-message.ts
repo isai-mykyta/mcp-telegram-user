@@ -18,7 +18,7 @@ export const chatSchema = z.discriminatedUnion("type", [
 ]);
 
 const inputSchema = z.object({
-  chat: chatSchema.describe("The chat to write to: type, the matching id field and accessHash, copied exactly from a list_dialogs item."),
+  chat: chatSchema.describe("The chat to write to: the address of a list_dialogs item, copied exactly as returned."),
   text: z.string().trim().min(1).max(4096).describe("Message text, sent exactly as written: no Markdown or HTML formatting. 1-4096 characters."),
   replyToId: z.number().int().positive().optional().describe("Id of a message in this chat to reply to, taken from get_messages. Omit to send a normal message."),
 });
@@ -34,8 +34,7 @@ export class TelegramSendMessageTool extends Tool<typeof inputSchema> {
         "Only chats allowed by the server's whitelist can be written to; other chats return an error.",
         "Always show the user the exact text and the chat, and get their confirmation before calling.",
         "",
-        "To pick the chat, copy its fields from a list_dialogs item exactly as returned:",
-        "type, accessHash and the id field that matches the type (userId, chatId or channelId; none for 'self').",
+        "To pick the chat, pass the address of a list_dialogs item as chat, copied exactly as returned (null fields can be left out).",
         "The text is sent as is: no Markdown or HTML formatting.",
         "To reply to a specific message, pass its id from get_messages as replyToId.",
         "",
