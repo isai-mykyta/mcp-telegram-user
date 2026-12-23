@@ -2,10 +2,10 @@ import { Api, TelegramClient, utils } from "teleproto";
 import { SendMessageParams } from "teleproto/client/methods/messages";
 import { StringSession } from "teleproto/sessions";
 
-import { TelegramDialog } from "./dialog.ts";
-import { TelegramMessage } from "./message.ts";
 import { appConfig } from "../config.ts";
-import { TelegramSearchResult } from "./search-result.ts";
+import { TelegramDialog } from "./models/dialog.ts";
+import { TelegramMessage } from "./models/message.ts";
+import { TelegramSearchResult } from "./models/search-result.ts";
 import { 
   GetMessagesOptions, 
   ListDialogsOptions, 
@@ -99,14 +99,16 @@ class TelegramService {
     }));
 
     if (response instanceof Api.messages.MessagesNotModified) return [];
-    // Raw invoke returns bare messages: sender / chat / inputChat are not linked yet.
-    // Link them to the users and chats from the same response, the way teleproto's own message iterator does.
-    // Keys must be marked peer ids (utils.getPeerId), because _finishInit looks entities up by them.
+    
+    /** 
+     * Raw invoke returns bare messages: sender / chat / inputChat are not linked yet.
+     * Link them to the users and chats from the same response, the way teleproto's own message iterator does.
+     * Keys must be marked peer ids (utils.getPeerId), because _finishInit looks entities up by them.
+    */
     const entities = new Map([...response.users, ...response.chats].map((entity) => [utils.getPeerId(entity), entity]));
 
     return response.messages.filter((m) => m instanceof Api.Message).map((m) => {
-      // _finishInit is teleproto-internal (underscore, may change without notice): re-check search after upgrading teleproto
-      m._finishInit(client, entities, undefined);
+      m._finishInit(client, entities, undefined); // _finishInit is teleproto-internal (underscore, may change without notice): re-check search after upgrading teleproto
       return new TelegramSearchResult(m);
     });
   }
